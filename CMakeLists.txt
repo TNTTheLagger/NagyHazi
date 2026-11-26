@@ -3,6 +3,8 @@ project(3dGame C)
 
 set(CMAKE_C_STANDARD 23)
 
+find_package (Threads)
+
 add_executable(3dGame
         src/main.c
         src/platform.c
@@ -13,6 +15,8 @@ add_executable(3dGame
         src/render.c
 
 )
+
+target_link_libraries (3dGame ${CMAKE_THREAD_LIBS_INIT})
 
 if (UNIX)
     target_compile_definitions(3dGame PRIVATE "_POSIX")

@@ -89,4 +89,5 @@ void free_screen() {
     free(render_buf);
     render_buf = NULL;
     render_buf_size = 0;
+    free_screen_workers();
 }
