@@ -71,7 +71,7 @@ static void render_single_column(int x) {
             double b = 1.0 - (y - output_screen.height / 2.0) / (output_screen.height / 2.0);
             int index = (int)(b * (FLOOR_SHADING_COUNT - 1));
             if (index < 0) index = 0;
-            if (index >= FLOOR_SHADING_COUNT) index = FLOOR_SHADING_COUNT - 1;
+            if (index >= (int)FLOOR_SHADING_COUNT) index = FLOOR_SHADING_COUNT - 1;
             index = FLOOR_SHADING_COUNT - 1 - index;
             output_screen.display[y][x] = FLOOR_SHADING[index];
         }
