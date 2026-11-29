@@ -7,10 +7,13 @@
 \renewcommand{\cleardoublepage}{\clearpage}
 \makeatother
 
-% --- Encoding & Fonts (Times New Roman 12pt) ---
-\usepackage[utf8]{inputenc}
+% --- Encoding & Fonts (Times New Roman 12pt, Hungarian Babel) ---
 \usepackage[T1]{fontenc}
-\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[hungarian]{babel}
+\addto\captionshungarian{%
+  \renewcommand{\chaptername}{}%
+}
 \usepackage[none]{hyphenat}
 \usepackage{mathptmx}
 \usepackage[scaled=0.90]{helvet}
@@ -19,7 +22,7 @@
 % --- Wrap lines only between words (no mid-word splitting or hyphenation) ---
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
-\emergencystretch=1em
+\emergencystretch=3em
 
 % --- Page Geometry ---
 \usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=15pt]{geometry}
@@ -30,15 +33,8 @@
 \usepackage{textcomp}
 \usepackage{customdoxygen}
 
-% --- Section & Chapter Headings (14pt - 16pt, Bold; must load before hyperref) ---
+% --- Section & Subheading Formats (14pt - 16pt, Bold; must load before hyperref) ---
 \usepackage{titlesec}
-
-\titleformat{\chapter}[hang]
-{\normalfont\fontsize{16}{20}\selectfont\bfseries\raggedright}
-{\thechapter.}
-{0.6em}
-{}
-\titlespacing*{\chapter}{0pt}{-10pt}{10pt}
 
 \titleformat{\section}
 {\normalfont\fontsize{16}{19.5}\selectfont\bfseries\raggedright}
@@ -91,6 +87,27 @@
 %--- Begin generated contents ---
 \begin{document}
 
+% Override magyar.ldf's chapter heading AFTER \begin{document}: single-line 22pt bold without "fejezet"
+  \makeatletter
+  \def\@makechapterhead#1{%
+    \vspace*{0pt}%
+    {\parindent \z@ \raggedright \normalfont\fontsize{22}{27}\selectfont\bfseries
+      \ifnum \c@secnumdepth >\m@ne
+      \if@mainmatter
+      \thechapter.\hspace{0.5em}%
+      \fi
+      \fi
+      #1\par\nobreak
+      \vskip 12pt
+    }}
+  \def\@makeschapterhead#1{%
+    \vspace*{0pt}%
+    {\parindent \z@ \raggedright \normalfont\fontsize{22}{27}\selectfont\bfseries
+    #1\par\nobreak
+    \vskip 12pt
+    }}
+  \makeatother
+
 % --- Title Page (Page 1, unnumbered) ---
   \begin{titlepage}
     \vspace*{3cm}
@@ -113,7 +130,7 @@
   \frontmatter
   \pagestyle{empty}
   \pagenumbering{gobble}
-  \renewcommand{\contentsname}{Contents}
+  \renewcommand{\contentsname}{Tartalomjegyzék}
   \tableofcontents
 
 % --- Main Matter (Starts on the very next page, Uppercase Roman Page Numbers from I) ---
@@ -121,8 +138,9 @@
   \fancypagestyle{plain}{
     \fancyhf{}
     \fancyhead[RO,LE]{\bfseries\thepage}
+    \fancyfoot[C]{\small Kaba Kevin Zsolt (Neptun: FF64XM)}
     \renewcommand{\headrulewidth}{0.4pt}
-    \renewcommand{\footrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0.4pt}
   }
   \pagestyle{fancy}
   \fancyhf{}
@@ -130,6 +148,9 @@
   \fancyhead[RE]{\bfseries\nouppercase{\leftmark}}
   \fancyhead[LO]{\bfseries\nouppercase{\rightmark}}
   \fancyhead[RO]{\bfseries\thepage}
+  \fancyfoot[C]{\small Kaba Kevin Zsolt (Neptun: FF64XM)}
+  \renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+  \renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
   \renewcommand{\headrulewidth}{0.4pt}
-  \renewcommand{\footrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
   \pagenumbering{Roman}

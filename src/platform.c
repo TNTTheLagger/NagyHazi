@@ -105,7 +105,7 @@ short platform_get_key_state(int k) {
  *
  * @param cols Kimeneti mutató az oszlopok számához.
  * @param rows Kimeneti mutató a sorok számához.
- * @return 1 siker esetén, 0 hiba esetén (ilyenkor 80x24 alapértéket állít be).
+ * @return 1: siker esetén, 0: hiba esetén (ilyenkor 80x24 alapértéket állít be).
  */
 int platform_get_console_size(int *cols, int *rows) {
     if (!cols || !rows) return 0;

@@ -27,7 +27,7 @@
  *
  * @param cols Kimeneti mutató az oszlopok számának tárolásához.
  * @param rows Kimeneti mutató a sorok számának tárolásához.
- * @return 1 siker esetén, 0 hiba esetén.
+ * @return 1: siker esetén, 0: hiba esetén.
  */
 int platform_get_console_size(int *cols, int *rows);
 

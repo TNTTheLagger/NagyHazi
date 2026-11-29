@@ -70,8 +70,9 @@ if(DOXYGEN_FOUND)
     set(FINAL_PDF_DIR "${CMAKE_CURRENT_SOURCE_DIR}/pdf_docs")
     set(FINAL_PDF_NAME "3dGame_Manual.pdf")
 
-    # General & output settings
+    # General & Hungarian output settings
     set(DOXYGEN_PROJECT_NAME "Walk3D")
+    set(DOXYGEN_OUTPUT_LANGUAGE "Hungarian")
     set(DOXYGEN_OPTIMIZE_OUTPUT_FOR_C YES)
     set(DOXYGEN_EXTRACT_ALL YES)
     set(DOXYGEN_GENERATE_HTML NO)
@@ -80,10 +81,11 @@ if(DOXYGEN_FOUND)
     set(DOXYGEN_COMPACT_LATEX NO)
     set(DOXYGEN_INPUT_ENCODING "UTF-8")
 
-    # Keep struct/function explanations, but strip full verbatim source code dumps
+    # Keep struct/function explanations, strip full source dumps and alphabetical index
     set(DOXYGEN_VERBATIM_HEADERS NO)
     set(DOXYGEN_SOURCE_BROWSER NO)
     set(DOXYGEN_INLINE_SOURCES NO)
+    set(DOXYGEN_ALPHABETICAL_INDEX NO)
 
     set(DOXYGEN_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/docs")
     set(DOXYGEN_EXCLUDE
@@ -164,7 +166,6 @@ if(DOXYGEN_FOUND)
 
     if(PDFLATEX_EXECUTABLE)
         get_filename_component(MIKTEX_BIN_DIR "${PDFLATEX_EXECUTABLE}" DIRECTORY)
-        find_program(MAKEINDEX_EXECUTABLE NAMES makeindex PATHS "${MIKTEX_BIN_DIR}")
 
         # Enable automatic on-the-fly LaTeX package installation and refresh filename DB
         find_program(INITEXMF_EXECUTABLE NAMES initexmf PATHS "${MIKTEX_BIN_DIR}" NO_DEFAULT_PATH)
@@ -183,11 +184,8 @@ if(DOXYGEN_FOUND)
         set(PDF_BUILD_SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/build_doxy_pdf.cmake")
         file(WRITE "${PDF_BUILD_SCRIPT}" "
 set(ENV{PATH} \"${MIKTEX_BIN_DIR};\$ENV{PATH}\")
-file(REMOVE refman.toc refman.aux refman.idx refman.ind refman.out)
+file(REMOVE refman.toc refman.aux refman.out)
 execute_process(COMMAND \"${PDFLATEX_EXECUTABLE}\" -interaction=nonstopmode refman.tex)
-if(EXISTS \"${MAKEINDEX_EXECUTABLE}\")
-    execute_process(COMMAND \"${MAKEINDEX_EXECUTABLE}\" refman.idx)
-endif()
 execute_process(COMMAND \"${PDFLATEX_EXECUTABLE}\" -interaction=nonstopmode refman.tex)
 execute_process(COMMAND \"${PDFLATEX_EXECUTABLE}\" -interaction=nonstopmode refman.tex)
 if(NOT EXISTS \"refman.pdf\")

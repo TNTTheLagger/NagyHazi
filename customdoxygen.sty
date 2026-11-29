@@ -356,11 +356,12 @@
   \end{DoxyDesc}%
 }
 
-% Used by @author and @authors
+% Used by @author and @authors (hidden in body; shown in page footer instead)
+\newsavebox{\doxyauthorbox}
 \newenvironment{DoxyAuthor}[1]{%
-  \begin{DoxyDesc}{#1}%
+  \begin{lrbox}{\doxyauthorbox}\begin{minipage}{\linewidth}%
 }{%
-  \end{DoxyDesc}%
+  \end{minipage}\end{lrbox}%
 }
 
 % Used by @date
@@ -917,7 +918,7 @@
 \let\doxy@orig@tableofcontents\tableofcontents
 \renewcommand{\tableofcontents}{%
 \begingroup
-\renewcommand{\contentsname}{Contents}%
+\renewcommand{\contentsname}{Tartalomjegyzék}%
 \setcounter{tocdepth}{3}%
 \doxy@orig@tableofcontents
 \endgroup

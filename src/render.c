@@ -8,7 +8,7 @@
  * a 3D nézet összes oszlopát (raycasting). Emellett tartalmazza a minimap
  * (render_map) kirajzolását, valamint a munkaszálak kezelését.
  *
- * Shading: a falak sötétségét a távolság alapján állítja be (minél közelebb van,
+ * Shading (árnyalás): a falak sötétségét a távolság alapján állítja be (minél közelebb van,
  * annál sötétebb karakter jelenik meg), a padlón pedig távolságalapú gradiens
  * kerül alkalmazásra.
  *
@@ -28,7 +28,7 @@
 #include "render.h"
 
 /**
- * @brief Padló shading karakterek gradiense (távolitól a közelig).
+ * @brief Padló árnyalatai (távolitól a közeliig).
  *
  * Az első elemek a távoli, az utóbbiak a közeli padlót jelölik.
  */
@@ -41,7 +41,7 @@ const char FLOOR_SHADING[] = {
 };
 
 /**
- * @brief Fal shading karakterek gradiense (távolitól a közelig).
+ * @brief Fal árnyalatai (távolitól a közeliig).
  *
  * Az első elemek a távoli, az utóbbiak a közeli falat jelölik.
  */
@@ -53,20 +53,20 @@ const char SHADING[] = {
     '*', '#', 'M', 'W', '&', '8', '%', 'B', '@', '$'
 };
 
-/** @brief A fal shading tömb mérete. */
+/** @brief A falárnyalatok száma. */
 #define SHADING_COUNT (sizeof(SHADING) / sizeof(SHADING[0]))
-/** @brief A padló shading tömb mérete. */
+/** @brief A padlóárnyalatok száma. */
 #define FLOOR_SHADING_COUNT (sizeof(FLOOR_SHADING) / sizeof(FLOOR_SHADING[0]))
 
 /**
- * @brief Fal shading karakter kiszámítása a távolság alapján.
+ * @brief Falárnyalat karakter kiszámítása a távolság alapján.
  *
  * Minél közelebb van a fal, annál sötétebb (magasabb indexű) karaktert ad vissza.
  * Ha a távolság eléri vagy meghaladja a render_distance értékét, a legvilágosabb
  * karakter kerül visszaadásra.
  *
  * @param distance_to_wall A falig mért távolság cellákban.
- * @return A shading karakter a SHADING tömbből.
+ * @return Az árnyalat karakter a SHADING tömbből.
  */
 char get_shade(double distance_to_wall) {
     if (player.render_distance <= 0.0 || distance_to_wall >= player.render_distance) {
