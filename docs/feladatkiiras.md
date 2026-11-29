@@ -3,19 +3,19 @@
 **Projekt címe:** Walk3D  
 **Készítő:** Kaba Kevin Zsolt  
 **Neptun kód:** FF64XM  
-**Dátum:** 2025. november 12.
+**Dátum:** 2026. november 29.
 
 ---
 
-## 1. A projekt célja
+## A projekt célja
 
-A Walk3D egy **konzolalapú 3D labirintus-megjelenítő program**. Szöveges módon, ASCII karakterekkel rajzolja ki a 3D környezetet, és lehetővé teszi a játékos számára, hogy billentyűzettel mozoghasson a labirintusban belső nézetes (first-person) perspektívából.
+A Walk3D egy **konzol alapú 3D labirintus-megjelenítő program**. Szöveges módon, ASCII karakterekkel rajzolja ki a 3D környezetet, és lehetővé teszi a játékos számára, hogy billentyűzettel mozoghasson a labirintusban belső nézetes (first-person) perspektívából.
 
 A program különlegessége, hogy nem igényel grafikus gyorsítást vagy grafikus felhasználói felületet (GUI) – teljes egészében a parancssori ablakban fut.
 
 ---
 
-## 2. Mit tud a program?
+## Mit tud a program?
 
 A felhasználó a következő műveleteket végezheti el:
 
@@ -28,7 +28,7 @@ A felhasználó a következő műveleteket végezheti el:
 
 ---
 
-## 3. Bemeneti adatok
+## Bemeneti adatok
 
 A program `.csv` formátumú térképfájlokat használ bemenetként, amelyeket a felhasználó a **Load Map** menüpontból választhat ki.
 
@@ -60,7 +60,7 @@ NEPTUN_COD:FF64XM NEV:Kaba Kevin Zsolt
 
 ---
 
-## 4. Kimeneti adatok
+## Kimeneti adatok
 
 A program alapértelmezés szerint nem hoz létre kimeneti fájlt, kivéve ha a felhasználó a **Save Map** menüpontot választja. Ekkor az aktuális térkép és a játékos pozíciója egy `.csv` fájlba kerül mentésre (`map_saved.csv`, illetve a betöltött térképfájl neve).
 
@@ -72,7 +72,7 @@ A képernyőn a 3D környezetet ASCII karakterekkel jeleníti meg:
 
 ---
 
-## 5. Várható működés
+## Várható működés
 
 1. A program elindítása után megjelenik a főmenü.
 2. A felhasználó betölthet egy térképet a **Load Map** menüpont segítségével.
@@ -84,7 +84,7 @@ A képernyőn a 3D környezetet ASCII karakterekkel jeleníti meg:
 
 ---
 
-## 6. Korlátozások
+## Korlátozások
 
 * Elsődlegesen Windows operációs rendszert céloz meg (a valós idejű billentyűzet-lekérdezés a Windows API-ra épül).
 * A konzolablaknak legalább 80×24 karakteres méretűnek kell lennie.

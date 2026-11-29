@@ -3,13 +3,13 @@
 **Projekt címe:** Walk3D  
 **Készítő:** Kaba Kevin Zsolt  
 **Neptun kód:** FF64XM  
-**Dátum:** 2025. november 12.
+**Dátum:** 2026. november 29.
 
 ---
 
 ## Bemutatkozás
 
-A Walk3D egy **konzolalapú 3D labirintus-megjelenítő program**. Szöveges módon, ASCII karakterekkel rajzolja ki a 3D környezetet a terminálban, és lehetővé teszi a játékos számára, hogy billentyűzettel mozoghasson a labirintusban belső nézetes (first-person) perspektívából.
+A Walk3D egy **konzol alapú 3D labirintus-megjelenítő program**. Szöveges módon, ASCII karakterekkel rajzolja ki a 3D környezetet a terminálban, és lehetővé teszi a játékos számára, hogy billentyűzettel mozoghasson a labirintusban belső nézetes (first-person) perspektívából.
 
 A program különlegessége, hogy nem igényel dedikált grafikus gyorsítást vagy grafikus felhasználói felületet (GUI) – teljes egészében a parancssori ablakban fut.
 
@@ -98,19 +98,3 @@ NEPTUN_COD:FF64XM NEV:Kaba Kevin Zsolt
 ```
 
 ---
-
-## Fordítás és dokumentáció generálása
-
-A projekt fordítása `gcc` fordítóval:
-
-```bash
-gcc -std=c11 -Wall -Werror main.c map.c player.c render.c screen.c menu.c platform.c -pthread -lm -o 3dgame.exe
-```
-
-A Doxygen dokumentáció (HTML és PDF) a CMake `docs` céljának futtatásával készíthető el:
-
-```bash
-cmake --build <build_mappa> --target docs
-```
-
-A HTML kimenet a `<build_mappa>/docs/` mappában, a PDF pedig a `pdf_docs/3dGame_Manual.pdf` fájlban található.

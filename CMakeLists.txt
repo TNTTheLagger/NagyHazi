@@ -40,10 +40,10 @@ if(UNIX)
     target_link_libraries(3dGame PRIVATE m)
 endif()
 
-# Target 2: Documentation (HTML + automatic PDF generation)
+# Target 2: PDF Documentation via Doxygen + LaTeX
 option(AUTO_INSTALL_DOCS_TOOLS "Auto-download Doxygen and LaTeX on Windows if missing" ON)
 
-find_package(Doxygen QUIET OPTIONAL_COMPONENTS dot)
+find_package(Doxygen QUIET)
 
 # Auto-download portable Doxygen on Windows if not installed
 if(NOT DOXYGEN_FOUND AND WIN32 AND AUTO_INSTALL_DOCS_TOOLS)
@@ -62,7 +62,7 @@ if(NOT DOXYGEN_FOUND AND WIN32 AND AUTO_INSTALL_DOCS_TOOLS)
             PATHS "${doxygen_portable_SOURCE_DIR}" "${doxygen_portable_SOURCE_DIR}/bin"
             NO_DEFAULT_PATH
     )
-    find_package(Doxygen OPTIONAL_COMPONENTS dot)
+    find_package(Doxygen)
 endif()
 
 if(DOXYGEN_FOUND)
@@ -70,22 +70,54 @@ if(DOXYGEN_FOUND)
     set(FINAL_PDF_DIR "${CMAKE_CURRENT_SOURCE_DIR}/pdf_docs")
     set(FINAL_PDF_NAME "3dGame_Manual.pdf")
 
-    # General & HTML settings
+    # General & output settings
+    set(DOXYGEN_PROJECT_NAME "Walk3D")
     set(DOXYGEN_OPTIMIZE_OUTPUT_FOR_C YES)
     set(DOXYGEN_EXTRACT_ALL YES)
-    set(DOXYGEN_GENERATE_HTML YES)
+    set(DOXYGEN_GENERATE_HTML NO)
     set(DOXYGEN_GENERATE_MAN NO)
+    set(DOXYGEN_HAVE_DOT NO)
+    set(DOXYGEN_COMPACT_LATEX NO)
+    set(DOXYGEN_INPUT_ENCODING "UTF-8")
+
+    # Keep struct/function explanations, but strip full verbatim source code dumps
+    set(DOXYGEN_VERBATIM_HEADERS NO)
+    set(DOXYGEN_SOURCE_BROWSER NO)
+    set(DOXYGEN_INLINE_SOURCES NO)
+
     set(DOXYGEN_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/docs")
     set(DOXYGEN_EXCLUDE
             "${CMAKE_CURRENT_SOURCE_DIR}/docs_old"
             "${FINAL_PDF_DIR}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/docs/header.tex"
+            "${CMAKE_CURRENT_SOURCE_DIR}/docs/footer.tex"
+            "${CMAKE_CURRENT_SOURCE_DIR}/docs/customdoxygen.sty"
     )
 
-    # Enable LaTeX for PDF generation (batchmode prevents pdflatex from hanging on errors)
+    # Enable LaTeX for PDF generation
     set(DOXYGEN_GENERATE_LATEX YES)
     set(DOXYGEN_USE_PDFLATEX YES)
     set(DOXYGEN_PDF_HYPERLINKS YES)
     set(DOXYGEN_LATEX_BATCHMODE YES)
+
+    # Custom LaTeX header, footer, and stylesheet (checks project root first, then docs/)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/header.tex")
+        set(DOXYGEN_LATEX_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/header.tex")
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/docs/header.tex")
+        set(DOXYGEN_LATEX_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/docs/header.tex")
+    endif()
+
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/footer.tex")
+        set(DOXYGEN_LATEX_FOOTER "${CMAKE_CURRENT_SOURCE_DIR}/footer.tex")
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/docs/footer.tex")
+        set(DOXYGEN_LATEX_FOOTER "${CMAKE_CURRENT_SOURCE_DIR}/docs/footer.tex")
+    endif()
+
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/customdoxygen.sty")
+        set(DOXYGEN_LATEX_EXTRA_STYLESHEET "${CMAKE_CURRENT_SOURCE_DIR}/customdoxygen.sty")
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/docs/customdoxygen.sty")
+        set(DOXYGEN_LATEX_EXTRA_STYLESHEET "${CMAKE_CURRENT_SOURCE_DIR}/docs/customdoxygen.sty")
+    endif()
 
     # Multi-page Markdown settings
     set(DOXYGEN_MARKDOWN_SUPPORT YES)
@@ -107,7 +139,7 @@ if(DOXYGEN_FOUND)
     doxygen_add_docs(
             docs
             ${DOXYGEN_INPUT_PATHS}
-            COMMENT "Generating HTML and LaTeX documentation"
+            COMMENT "Generating LaTeX documentation"
     )
 
     # Locate or auto-install MiKTeX (pdflatex) on Windows
@@ -132,7 +164,7 @@ if(DOXYGEN_FOUND)
 
     if(PDFLATEX_EXECUTABLE)
         get_filename_component(MIKTEX_BIN_DIR "${PDFLATEX_EXECUTABLE}" DIRECTORY)
-        file(TO_NATIVE_PATH "${MIKTEX_BIN_DIR}" MIKTEX_BIN_DIR_NATIVE)
+        find_program(MAKEINDEX_EXECUTABLE NAMES makeindex PATHS "${MIKTEX_BIN_DIR}")
 
         # Enable automatic on-the-fly LaTeX package installation and refresh filename DB
         find_program(INITEXMF_EXECUTABLE NAMES initexmf PATHS "${MIKTEX_BIN_DIR}" NO_DEFAULT_PATH)
@@ -147,35 +179,32 @@ if(DOXYGEN_FOUND)
             )
         endif()
 
-        # Automatically compile and copy the PDF right after 'docs' finishes
-        if(WIN32)
-            add_custom_command(TARGET docs POST_BUILD
-                    COMMAND ${CMAKE_COMMAND} -E make_directory "${FINAL_PDF_DIR}"
-                    COMMAND ${CMAKE_COMMAND} -E env
-                    "PATH=${MIKTEX_BIN_DIR_NATIVE};$ENV{PATH}"
-                    "LATEX_COUNT=3"
-                    cmd /c make.bat
-                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${DOXYGEN_OUTPUT_DIRECTORY}/latex/refman.pdf"
-                    "${FINAL_PDF_DIR}/${FINAL_PDF_NAME}"
-                    WORKING_DIRECTORY "${DOXYGEN_OUTPUT_DIRECTORY}/latex"
-                    VERBATIM
-                    COMMENT "Compiling PDF and saving to ${FINAL_PDF_DIR}/${FINAL_PDF_NAME}"
-            )
-        else()
-            add_custom_command(TARGET docs POST_BUILD
-                    COMMAND ${CMAKE_COMMAND} -E make_directory "${FINAL_PDF_DIR}"
-                    COMMAND make
-                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${DOXYGEN_OUTPUT_DIRECTORY}/latex/refman.pdf"
-                    "${FINAL_PDF_DIR}/${FINAL_PDF_NAME}"
-                    WORKING_DIRECTORY "${DOXYGEN_OUTPUT_DIRECTORY}/latex"
-                    VERBATIM
-                    COMMENT "Compiling PDF and saving to ${FINAL_PDF_DIR}/${FINAL_PDF_NAME}"
-            )
-        endif()
+        # Generate a multi-pass PDF build script so Pass 1 warnings/exit codes do not abort Passes 2 & 3
+        set(PDF_BUILD_SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/build_doxy_pdf.cmake")
+        file(WRITE "${PDF_BUILD_SCRIPT}" "
+set(ENV{PATH} \"${MIKTEX_BIN_DIR};\$ENV{PATH}\")
+file(REMOVE refman.toc refman.aux refman.idx refman.ind refman.out)
+execute_process(COMMAND \"${PDFLATEX_EXECUTABLE}\" -interaction=nonstopmode refman.tex)
+if(EXISTS \"${MAKEINDEX_EXECUTABLE}\")
+    execute_process(COMMAND \"${MAKEINDEX_EXECUTABLE}\" refman.idx)
+endif()
+execute_process(COMMAND \"${PDFLATEX_EXECUTABLE}\" -interaction=nonstopmode refman.tex)
+execute_process(COMMAND \"${PDFLATEX_EXECUTABLE}\" -interaction=nonstopmode refman.tex)
+if(NOT EXISTS \"refman.pdf\")
+    message(FATAL_ERROR \"pdflatex failed to generate refman.pdf\")
+endif()
+execute_process(COMMAND \"${CMAKE_COMMAND}\" -E make_directory \"${FINAL_PDF_DIR}\")
+execute_process(COMMAND \"${CMAKE_COMMAND}\" -E copy_if_different \"refman.pdf\" \"${FINAL_PDF_DIR}/${FINAL_PDF_NAME}\")
+")
+
+        add_custom_command(TARGET docs POST_BUILD
+                COMMAND "${CMAKE_COMMAND}" -P "${PDF_BUILD_SCRIPT}"
+                WORKING_DIRECTORY "${DOXYGEN_OUTPUT_DIRECTORY}/latex"
+                VERBATIM
+                COMMENT "Compiling PDF (3 passes) and saving to ${FINAL_PDF_DIR}/${FINAL_PDF_NAME}"
+        )
     else()
-        message(STATUS "pdflatex not found; 'docs' will generate HTML only.")
+        message(STATUS "pdflatex not found; PDF will not be compiled.")
     endif()
 else()
     message(STATUS "Doxygen not found; 'docs' target will not be available.")

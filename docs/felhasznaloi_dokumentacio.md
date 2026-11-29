@@ -3,11 +3,11 @@
 **Projekt címe:** Walk3D  
 **Készítő:** Kaba Kevin Zsolt  
 **Neptun kód:** FF64XM  
-**Dátum:** 2025. november 12.
+**Dátum:** 2026. november 29.
 
 ---
 
-## 1. A program célja
+## A program célja
 
 A **Walk3D** egy konzolablakban futó, interaktív 3D labirintus-megjelenítő alkalmazás. A program grafikus felület (GUI) és dedikált grafikus gyorsítás nélkül, kizárólag ASCII karakterek segítségével rajzolja ki a térbeli környezetet a terminálban, és belső nézetes (first-person) navigációt tesz lehetővé.
 
@@ -15,7 +15,7 @@ A felhasználó saját vagy előre elkészített `.csv` formátumú pályákat t
 
 ---
 
-## 2. Rendszerkövetelmények és a program indítása
+## Rendszerkövetelmények és a program indítása
 
 ### Rendszerkövetelmények
 * **Operációs rendszer:** Windows (a valós idejű, folyamatos billentyűzet-lekérdezés a Windows API-ra épül).
@@ -35,7 +35,7 @@ Indítás után a program elrejti a villogó kurzort, és azonnal megjeleníti a
 
 ---
 
-## 3. Menürendszer használata
+## Menürendszer használata
 
 A menüben a **W** / **Fel nyíl** és az **S** / **Le nyíl** billentyűkkel lehet lépkedni a menüpontok között, a kiválasztás pedig az **ENTER** billentyűvel történik.
 
@@ -55,7 +55,7 @@ A menüben a **W** / **Fel nyíl** és az **S** / **Le nyíl** billentyűkkel le
 
 ---
 
-## 4. Irányítás játék közben
+## Irányítás játék közben
 
 A labirintusban való mozgás folyamatos, időalapú vezérléssel működik, így több billentyű egyidejű lenyomása (például előrehaladás közbeni fordulás) is támogatott:
 
@@ -72,9 +72,9 @@ A labirintusban való mozgás folyamatos, időalapú vezérléssel működik, í
 
 ---
 
-## 5. Bemeneti és kimeneti fájlok
+## Bemeneti és kimeneti fájlok
 
-### 5.1 Bemeneti térképfájlok (`.csv`)
+### Bemeneti térképfájlok (`.csv`)
 
 A program pontosvessző helyett **vesszővel elválasztott** (`.csv`) szöveges fájlokból olvassa be a pályákat.
 
@@ -103,7 +103,7 @@ NEPTUN_COD:FF64XM NEV:Kaba Kevin Zsolt
 NEPTUN_COD:FF64XM NEV:Kaba Kevin Zsolt
 ```
 
-### 5.2 Képernyőkimenet
+### Képernyőkimenet
 
 A terminálablakban megjelenő 3D nézet három rétegből áll:
 * **Mennyezet:** A látóhatár feletti terület üres szóköz karakterekkel jelenik meg.
@@ -111,7 +111,7 @@ A terminálablakban megjelenő 3D nézet három rétegből áll:
 * **Padló:** A képernyő aljától a horizontig távolságalapú karaktergradienssel jelenik meg.
 * **Minimap (opcionális):** Bekapcsolt állapotban a bal felső sarokban a `#` karakterek a környező falakat, a `P` karakter pedig a játékos aktuális celláját mutatja.
 
-### 5.3 Mentési kimenet (`Save Map`)
+### Mentési kimenet (`Save Map`)
 
 A **Save Map** menüpont kiválasztásakor a program elmenti a labirintus szerkezetét és a játékos aktuális pozícióját:
 * Ha a pálya egy betöltött fájlból származik, a program felülírja azt az aktuális játékospozícióval (`X` karakterrel jelölve a játékos aktuális celláját).
@@ -120,9 +120,8 @@ A **Save Map** menüpont kiválasztásakor a program elmenti a labirintus szerke
 
 ---
 
-## 6. Hibakezelés és gyakori tudnivalók
+## Hibakezelés és gyakori tudnivalók
 
 * **Érvénytelen térképfájl:** Ha a kiválasztott `.csv` fájl sérült, nem olvasható, nem egyforma hosszú sorokat tartalmaz, vagy hiányzik belőle a kötelező lábléc, a program elutasítja a betöltést, és nem írja felül az esetlegesen korábban betöltött érvényes pályát.
 * **Konzol átméretezése futás közben:** A program rendszeresen ellenőrzi a terminálablak méretét. Átméretezés esetén a képernyőpuffer és a megjelenítés automatikusan alkalmazkodik az új szélességhez és magassághoz.
-* **Billentyűk ragadása elkerülése:** A menüben és a gyorsbillentyűknél (`M`, `N`) élérzékelés működik, így egy gombnyomás csak egyszer hajtódik végre akkor is, ha a billentyűt hosszabban nyomva tartja.
 * **Billentyűk ragadása elkerülése:** A menüben és a gyorsbillentyűknél (`M`, `N`) élérzékelés működik, így egy gombnyomás csak egyszer hajtódik végre akkor is, ha a billentyűt hosszabban nyomva tartja.

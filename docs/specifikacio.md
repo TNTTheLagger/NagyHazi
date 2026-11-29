@@ -3,19 +3,19 @@
 **Projekt címe:** Walk3D  
 **Készítő:** Kaba Kevin Zsolt  
 **Neptun kód:** FF64XM  
-**Dátum:** 2025. november 12.
+**Dátum:** 2026. november 29.
 
 ---
 
-## 1. Áttekintés
+## Áttekintés
 
-A Walk3D egy konzolalapú, interaktív 3D labirintus-megjelenítő program. ASCII karakterekkel rajzolja ki a 3D környezetet a terminálban, és a felhasználó billentyűzettel irányíthatja a játékost a labirintusban. A program egy időalapú főciklust futtat, amely folyamatosan frissíti a játékos állapotát és újrarajzolja a képkockát.
+A Walk3D egy konzol alapú, interaktív 3D labirintus-megjelenítő program. ASCII karakterekkel rajzolja ki a 3D környezetet a terminálban, és a felhasználó billentyűzettel irányíthatja a játékost a labirintusban. A program egy időalapú főciklust futtat, amely folyamatosan frissíti a játékos állapotát és újrarajzolja a képkockát.
 
 ---
 
-## 2. Bemeneti adatok
+## Bemeneti adatok
 
-### 2.1 Térképfájl (`.csv`)
+### Térképfájl (`.csv`)
 
 A program `.csv` formátumú térképfájlokat olvas be, amelyeket a felhasználó a **Load Map** menüpontból választhat ki.
 
@@ -38,7 +38,7 @@ A program `.csv` formátumú térképfájlokat olvas be, amelyeket a felhasznál
 NEPTUN_COD:FF64XM NEV:Kaba Kevin Zsolt
 ```
 
-### 2.2 Billentyűzet-bemenetek
+### Billentyűzet-bemenetek
 
 A program folyamatosan lekérdezi a billentyűzet állapotát:
 
@@ -56,9 +56,9 @@ A program folyamatosan lekérdezi a billentyűzet állapotát:
 
 ---
 
-## 3. Kimeneti adatok
+## Kimeneti adatok
 
-### 3.1 Képernyőkimenet
+### Képernyőkimenet
 
 A program a terminálablakban megjeleníti a 3D környezetet:
 
@@ -66,7 +66,7 @@ A program a terminálablakban megjeleníti a 3D környezetet:
 * **Padló:** `.`, `'`, `,`, `~` stb. karakterek távolságalapú gradienssel.
 * **Mennyezet / üres tér:** szóköz (`' '`) karakter a horizont felett.
 
-### 3.2 Mentési fájl
+### Mentési fájl
 
 Ha a felhasználó a **Save Map** menüpontot választja, a program az aktuális térképet a játékos pozíciójával együtt `.csv` fájlba menti:
 
@@ -77,9 +77,9 @@ Ha a felhasználó a **Save Map** menüpontot választja, a program az aktuális
 
 ---
 
-## 4. Belső működés
+## Belső működés
 
-### 4.1 Főciklus (`main.c`)
+### Főciklus (`main.c`)
 
 A `main()` függvény:
 
@@ -98,7 +98,7 @@ A `main()` függvény:
    - Az `ESC` billentyű hatására megnyitja a menüt.
 5. Kilépéskor felszabadítja az összes lefoglalt erőforrást (térkép, menü, képernyőpuffer, munkaszálak, minimap).
 
-### 4.2 Térképbetöltés (`map.c`)
+### Térképbetöltés (`map.c`)
 
 A `load_map()` függvény:
 
@@ -112,7 +112,7 @@ A `load_map()` függvény:
 
 A `save_map_to_file()` függvény az aktuális térképet menti CSV formátumban a játékos pozíciójával együtt.
 
-### 4.3 Játékosmozgás (`player.c`)
+### Játékosmozgás (`player.c`)
 
 A `setup_player_global()` beállítja a kezdőpozíciót, a nézési irányt, a látómezőt, a sebességet és a látótávolságot.
 
@@ -126,7 +126,7 @@ Az `update_player_movement(double elapsed_ms)`:
 
 A mozgás időalapúan történik, ezért sebessége független a számítógép teljesítményétől.
 
-### 4.4 Képernyőrenderelés (`screen.c`, `render.c`)
+### Képernyőrenderelés (`screen.c`, `render.c`)
 
 A `render_frame()` párhuzamosan számítja ki az összes oszlopot `pthread` munkaszálakkal (`calc_column`):
 
@@ -139,7 +139,7 @@ A `render_screen()` egyetlen összefüggő karakterláncba másolja a puffert, �
 
 A `render_map()` egy 10×10-es minimapot rajzol a képernyő bal felső sarkába, ahol a `#` a falakat, a `P` pedig a játékost jelöli.
 
-### 4.5 Menürendszer (`menu.c`)
+### Menürendszer (`menu.c`)
 
 A menü egy `menu_t` struktúrából áll, amely `menu_item` elemeket tartalmaz (szöveg + művelet-függvénypointer).
 
@@ -148,7 +148,7 @@ A menü egy `menu_t` struktúrából áll, amely `menu_item` elemeket tartalmaz 
 
 A `menu_update_input()` a nyílbillentyűkkel (`W`/`S` vagy fel/le nyíl) navigál, `ENTER`-rel pedig kiválaszt. A `Resume` és `Save map` menüpontok automatikusan megjelennek vagy eltűnnek attól függően, hogy van-e betöltött térkép.
 
-### 4.6 Platformabsztrakció (`platform.c`)
+### Platformabsztrakció (`platform.c`)
 
 | Függvény | Windows implementáció | POSIX implementáció |
 |----------|-----------------------|---------------------|
@@ -157,13 +157,13 @@ A `menu_update_input()` a nyílbillentyűkkel (`W`/`S` vagy fel/le nyíl) navig�
 | `sleep_ms` | `Sleep` | `usleep` |
 | `platform_get_key_state` | `GetAsyncKeyState` | Nincs implementálva (0-t ad vissza) |
 
-### 4.7 Memória-hibakeresés (`debugmalloc.h`)
+### Memória-hibakeresés (`debugmalloc.h`)
 
 A `debugmalloc.h` előfeldolgozó makrókkal felüldefiniálja a `malloc`, `calloc`, `realloc`, `free`, `strdup` és `strndup` függvényeket. Minden foglaláshoz kanári bájtokat helyez a blokk elejére és végére, ezzel detektálva a memóriatúlindexelést. A program kilépésekor ellenőrzi és naplózza az esetleges memóriaszivárgásokat.
 
 ---
 
-## 5. Adatszerkezetek
+## Adatszerkezetek
 
 | Struktúra | Fájl | Leírás |
 |-----------|------|--------|
@@ -178,7 +178,7 @@ A `debugmalloc.h` előfeldolgozó makrókkal felüldefiniálja a `malloc`, `call
 
 ---
 
-## 6. Fő függvények
+## Fő függvények
 
 | Függvény | Fájl | Leírás |
 |----------|------|--------|
@@ -204,7 +204,7 @@ A `debugmalloc.h` előfeldolgozó makrókkal felüldefiniálja a `malloc`, `call
 
 ---
 
-## 7. Kimenő fájlok
+## Kimenő fájlok
 
 | Fájl | Leírás |
 |------|--------|
@@ -213,7 +213,7 @@ A `debugmalloc.h` előfeldolgozó makrókkal felüldefiniálja a `malloc`, `call
 
 ---
 
-## 8. Korlátozások és feltételezések
+## Korlátozások és feltételezések
 
 * A program Windowsra van optimalizálva (a valós idejű billentyűzet-lekérdezés a Windows API-hoz kötött).
 * A konzolablaknak legalább 80×24 karakteres méretűnek kell lennie.

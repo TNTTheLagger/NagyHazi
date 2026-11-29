@@ -9,7 +9,7 @@
  * és a debug információkat kezeli, valamint figyeli a billentyűzetet
  * (ESC: menü, Q: kilépés).
  *
- * A program egy konzolalapú 3D labirintus-felfedező, amely ASCII karaktereket
+ * A program egy konzol alapú 3D labirintus-felfedező, amely ASCII karaktereket
  * használ a 3D környezet megjelenítésére, és billentyűzettel irányítható.
  *
  * @author Kaba Kevin Zsolt (Neptun: FF64XM)

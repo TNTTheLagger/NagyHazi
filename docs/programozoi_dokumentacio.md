@@ -3,11 +3,11 @@
 **Projekt címe:** Walk3D  
 **Készítő:** Kaba Kevin Zsolt  
 **Neptun kód:** FF64XM  
-**Dátum:** 2025. november 12.
+**Dátum:** 2026. november 29.
 
 ---
 
-## 1. A rendszer architektúrája és moduljai
+## A rendszer architektúrája és moduljai
 
 A **Walk3D** moduláris felépítésű, C nyelven írt konzolalkalmazás. Az egyes részfeladatok (bemenetkezelés, pályabetöltés, 3D raycasting számítás, terminál-pufferelés, menürendszer, operációsrendszer-absztrakció) különálló `.c` és `.h` forrásfájlokba vannak szervezve.
 
@@ -25,7 +25,7 @@ A **Walk3D** moduláris felépítésű, C nyelven írt konzolalkalmazás. Az egy
 
 ---
 
-## 2. Fejlesztői környezet, könyvtárak és fordítás
+## Fejlesztői környezet, könyvtárak és fordítás
 
 ### Használt könyvtárak és függőségek
 * **C szabványos könyvtár (C11):** `<stdio.h>`, `<stdlib.h>`, `<string.h>`, `<stdbool.h>`, `<stdint.h>`, `<ctype.h>`, `<math.h>`.
@@ -58,9 +58,9 @@ cmake --build build
 
 ---
 
-## 3. Adatszerkezetek és tervezési megfontolások
+## Adatszerkezetek és tervezési megfontolások
 
-### 3.1 `screen` – Kétszintű dinamikus 2D kijelzőpuffer (`screen.h`)
+### `screen` – Kétszintű dinamikus 2D kijelzőpuffer (`screen.h`)
 
 ```c
 typedef struct screen {
@@ -73,7 +73,7 @@ typedef struct screen {
 * **Tárolt adatok:** A konzolablak aktuális szélessége (`width`), magassága (`height`), valamint egy kétdimenziós karaktertömb (`char **display`), ahol `display[y][x]` az `(x, y)` képernyőcella karaktere.
 * **Tervezési megfontolás (kétszintű indirekció):** A terminálablak mérete futásidőben változhat, ezért a puffer mérete fordítási időben nem ismert. A `display` egy dinamikusan foglalt mutatótömb (`char **`), amelynek minden eleme egy külön dinamikusan foglalt karaktertömbre (`char *`) mutat. Ez lehetővé teszi az egyes képernyősorok közvetlen, soronkénti `memcpy()` műveletekkel történő másolását (például a minimap és a debug szöveg ráírásakor, illetve a kimeneti puffer összeállításakor).
 
-### 3.2 `menu_t` és `menu_item` – Dinamikus menürendszer (`menu.h`)
+### `menu_t` és `menu_item` – Dinamikus menürendszer (`menu.h`)
 
 ```c
 typedef struct menu_item {
@@ -92,7 +92,7 @@ typedef struct menu_t {
 * **Tárolt adatok:** A `menu_t` struktúra tárolja a menüpontok dinamikusan bővülő tömbjét (`items`), az aktuális elemszámot (`count`), a lefoglalt kapacitást (`capacity`) és a kijelölt sor indexét (`selected`). Minden `menu_item` egy dinamikusan foglalt címkeszöveget (`char *text`) és egy művelet-függvénymutatót (`action`) tartalmaz.
 * **Tervezési megfontolás (kétszintű indirekció):** A térképválasztó almenüben a `.csv` fájlok száma előre nem ismert, ezért a menüpontok tömbje geometriai növekedéssel (`capacity * 2`, `realloc`) bővül. Mivel minden elem szövege is dinamikusan foglalt (`strdup`), a menü tetszőleges hosszúságú fájlneveket képes tárolni fix pufferméret korlátozása nélkül. A függvénymutatók használata szétválasztja a menü megjelenítését és navigációját az egyes menüpontok üzleti logikájától.
 
-### 3.3 `map` – Labirintustérkép reprezentáció (`map.h`)
+### `map` – Labirintustérkép reprezentáció (`map.h`)
 
 ```c
 typedef struct map {
@@ -107,7 +107,7 @@ typedef struct map {
 * **Tárolt adatok:** A pálya oszlop- és sorszáma (`width`, `height`), a cellákat sorfolytonosan tároló egydimenziós karaktertömb (`m`), valamint a kezdőpozíció koordinátái (`player_start_x`, `player_start_y`).
 * **Tervezési megfontolás:** A raycasting algoritmus minden képkockában több ezer cellalekérdezést végez (`y * width + x`). Az egydimenziós, folytonos memóriaterület kiváló gyorsítótár-kihasználást (cache locality) biztosít, és egyetlen `malloc` / `free` párral kezelhető.
 
-### 3.4 `player_model` – Játékosállapot (`player.h`)
+### `player_model` – Játékosállapot (`player.h`)
 
 ```c
 typedef struct player_model {
@@ -124,7 +124,7 @@ typedef struct player_model {
 * **Tárolt adatok:** A játékos szubcellás világkoordinátái (`x`, `y`), nézési irányszöge radiánban (`a`), teljes látószöge (`fov`), mozgási és fordulási sebessége (`speed`, `turn_speed`), valamint a maximális látótávolsága (`render_distance`).
 * **Tervezési megfontolás:** A lebegőpontos (`double`) koordináták és sebességértékek lehetővé teszik a folyamatos, képkockaidővel (`elapsed_ms`) arányos mozgást anélkül, hogy a játékos celláról cellára ugrálna.
 
-### 3.5 `ThArr` – Munkaszál-készlet a rendereléshez (`render.c`)
+### `ThArr` – Munkaszál-készlet a rendereléshez (`render.c`)
 
 ```c
 typedef struct ThArr {
@@ -144,9 +144,9 @@ typedef struct ThArr {
 
 ---
 
-## 4. Modulok és függvények részletes leírása
+## Modulok és függvények részletes leírása
 
-### 4.1 `map` modul (`map.h`, `map.c`)
+### `map` modul (`map.h`, `map.c`)
 
 * **`bool load_map(const char *path, map *out_map)`**
   * **Feladat:** Beolvassa a megadott elérési útvonalú `.csv` térképfájlt, ellenőrzi a sorok egyforma szélességét és a kötelező láblécet (`NEPTUN_COD:FF64XM NEV:Kaba Kevin Zsolt`), majd feltölti az `out_map` struktúrát.
@@ -160,7 +160,7 @@ typedef struct ThArr {
   * **Feladat:** Felszabadítja a térkép cellatömbjét (`m->m`), és nullázza a struktúra mezőit.
   * **Paraméterek:** `m` – a felszabadítandó térkép mutatója.
 
-### 4.2 `player` modul (`player.h`, `player.c`)
+### `player` modul (`player.h`, `player.c`)
 
 * **`void setup_player_global(void)`**
   * **Feladat:** Inicializálja a globális `player` példányt: a játékost a betöltött térkép kezdőcellájának közepére (`+0.5, +0.5`) helyezi, és beállítja az alapértelmezett látómezőt ($\pi / 3$), sebességet és látótávolságot.
@@ -169,7 +169,7 @@ typedef struct ThArr {
   * **Feladat:** Lekérdezi a billentyűzet állapotát, és `elapsed_ms` alapján frissíti a játékos pozícióját (`W`/`S`) és irányszögét (`A`/`D`). Az ütközésvizsgálat tengelyenként külön történik (`is_walkable`), így falnak ütközéskor a játékos a fal mentén csúszva mozoghat tovább. Kezeli a `Q` (kilépés), valamint élérzékeléssel az `M` (minimap) és `N` (debug mód) kapcsolókat.
   * **Paraméterek:** `elapsed_ms` – az előző képkocka óta eltelt idő ezredmásodpercben.
 
-### 4.3 `render` modul (`render.h`, `render.c`)
+### `render` modul (`render.h`, `render.c`)
 
 * **`void render_frame(void)`**
   * **Feladat:** Kiszámítja a teljes 3D képkockát az `output_screen` pufferbe. Ha a kijelző szélessége megváltozott, újraindítja a munkaszálakat, majd jelzi a `start_cv` feltételi változón a szálaknak, és megvárja, amíg minden oszlop elkészül (`done_cv`).
@@ -182,7 +182,7 @@ typedef struct ThArr {
 * **`void free_screen_workers(void)` és `void free_minimap(void)`**
   * **Feladat:** Leállítják és bevárják (`pthread_join`) a munkaszálakat, megsemmisítik a mutexet és a feltételi változókat, valamint felszabadítják a száltömb és a minimap lefoglalt memóriáját.
 
-### 4.4 `screen` modul (`screen.h`, `screen.c`)
+### `screen` modul (`screen.h`, `screen.c`)
 
 * **`void get_screen_size(void)`**
   * **Feladat:** Elrejti a terminál kurzorát (`\x1b[?25l` ANSI szekvenciával), és meghívja az `update_screen_size()` függvényt a kezdeti puffer lefoglalásához.
@@ -193,7 +193,7 @@ typedef struct ThArr {
 * **`void free_screen(void)`**
   * **Feladat:** Felszabadítja a 2D kijelzőpuffert és a kimeneti puffert, majd újra láthatóvá teszi a kurzort (`\x1b[?25h`).
 
-### 4.5 `menu` modul (`menu.h`, `menu.c`)
+### `menu` modul (`menu.h`, `menu.c`)
 
 * **`void menu_init(menu_t *m)` / `void menu_free(menu_t *m)`**
   * **Feladat:** Inicializálja, illetve felszabadítja a menü struktúrát (beleértve az egyes menüpontok dinamikusan foglalt `text` sztringjeit és az `items` tömböt).
@@ -205,7 +205,7 @@ typedef struct ThArr {
 * **`void menu_update_input(menu_t *m)` / `void menu_render(const menu_t *m)`**
   * **Feladat:** Élérzékeléssel feldolgozza a fel/le navigációt (`W`/`S`, nyilak) és az `ENTER` kiválasztást, illetve középre igazítva kirajzolja az aktív menüt az `output_screen` pufferbe.
 
-### 4.6 `platform` modul (`platform.h`, `platform.c`)
+### `platform` modul (`platform.h`, `platform.c`)
 
 * **`int platform_get_console_size(int *cols, int *rows)`** – Lekérdezi a terminál oszlop- és sorszámát (hiba esetén `80 × 24` alapértelmezett értéket állít be; visszatérési értéke `1` siker, `0` hiba esetén).
 * **`uint64_t current_timestamp_ms(void)`** – Visszaadja az aktuális időbélyeget ezredmásodpercben a képkockaidő (`elapsed_ms`) méréséhez.
@@ -214,9 +214,9 @@ typedef struct ThArr {
 
 ---
 
-## 5. Fő programciklus, többszálúság és memóriakezelés
+## Fő programciklus, többszálúság és memóriakezelés
 
-### 5.1 Fő játékciklus (`main.c`)
+### Fő játékciklus (`main.c`)
 A `main()` függvény inicializálja a kijelzőt, a játékost és a főmenüt, majd belép a `while (running)` ciklusba:
 1. Kiszámítja az előző képkocka óta eltelt időt (`elapsed_ms = now - last_time`).
 2. Ha a menü aktív (`menu_active`), feldolgozza a menü bemeneteit és kirajzolja a menüt (`menu_render`).
@@ -224,13 +224,13 @@ A `main()` függvény inicializálja a kijelzőt, a játékost és a főmenüt, 
 4. Megjeleníti a kész képkockát (`render_screen`), és rövid várakozással (`sleep_ms`) korlátozza a felesleges CPU-terhelést.
 5. A ciklusból kilépve sorrendben felszabadítja a minimap puffert, a munkaszálakat, a képernyőpuffert, a térképet és a menüt.
 
-### 5.2 Szinkronizáció és `debugmalloc` használata
+### Szinkronizáció és `debugmalloc` használata
 * **Szálbiztonság:** A munkaszálak (`calc_column`) futás közben nem végeznek dinamikus memóriafoglalást vagy felszabadítást, és nem hívnak `debugmalloc` függvényeket; kizárólag a már lefoglalt `output_screen.display` és `game_map.m` tömböket olvassák/írják diszjunkt oszlopindexek (`x`) mentén. A képkockák indítását és bevárását a `ScreenWorkers.mtx` mutex és a `start_cv` / `done_cv` feltételi változók védik adatverseny (data race) ellen.
 * **Memóriahiba-ellenőrzés:** A `debugmalloc.h` minden fordítási egységben a szabványos fejlécek után van beillesztve. A könyvtár a program leállásakor ellenőrzi, hogy maradt-e felszabadítatlan memóriablokk, illetve történt-e írás a foglalt területek előtti/utáni kanári bájtokba.
 
 ---
 
-## 6. Korlátozások és platformfüggőségek
+## Korlátozások és platformfüggőségek
 
 * **Billentyűzet-kezelés:** A valós idejű, nem blokkoló billentyűállapot-lekérdezés (`GetAsyncKeyState`) Windows-specifikus. POSIX rendszereken a program lefordul, de a `platform_get_key_state()` csonk implementációként `0`-t ad vissza.
 * **Szöveges raycasting:** A megjelenítés cellaalapú raycastingot használ egységes falmagassággal és textúrák nélkül; a mélységérzetet a távolságalapú ASCII karakterárnyékolás biztosítja.
