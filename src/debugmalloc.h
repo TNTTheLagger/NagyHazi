@@ -333,10 +333,6 @@ static DebugmallocEntry *debugmalloc_find(void *mem) {
 
 /* allocate memory. this function is called via the macro. */
 static void *debugmalloc_malloc_full(size_t size, char const *func, char const *expr, char const *file, unsigned line, bool zero) {
-    /* imitate standard malloc: return null if size is zero */
-    if (size == 0)
-        return NULL;
-    
     /* check max size */
     DebugmallocData *instance = debugmalloc_singleton();
     if (size > (size_t)(instance->max_block_size)) {
@@ -416,7 +412,7 @@ static void debugmalloc_free_full(void *mem, char const *func, char const *file,
 
 /* realloc-like function. */
 static void *debugmalloc_realloc_full(void *oldmem, size_t newsize, char const *func, char const *expr, char const *file, unsigned line) {
-    /* imitate standard realloc: equivalent to free if size is null. */
+    /* imitate standard realloc: equivalent to free if size is zero. */
     if (newsize == 0) {
         debugmalloc_free_full(oldmem, func, file, line);
         return NULL;
@@ -509,12 +505,12 @@ static DebugmallocData * debugmalloc_create(void) {
 static inline char * debugmalloc_strdup (const char *s, char const *func, char const *expr, char const *file, unsigned line)
 {
   size_t len = strlen (s) + 1;
-  void *new = debugmalloc_malloc_full (len, func, expr, file, line, 0);
+  void *mem = debugmalloc_malloc_full (len, func, expr, file, line, 0);
 
-  if (new == NULL)
+  if (mem == NULL)
     return NULL;
 
-  return (char *) memcpy (new, s, len);
+  return (char *) memcpy (mem, s, len);
 }
 
  
@@ -525,13 +521,13 @@ static inline char * debugmalloc_strndup (const char *s, size_t n, char const *f
   if (n < len)
     len = n;
   
-  void *new = debugmalloc_malloc_full (len+1, func, expr, file, line, 0);
+  void *mem = debugmalloc_malloc_full (len+1, func, expr, file, line, 0);
 
-  if (new == NULL)
+  if (mem == NULL)
     return NULL;
 
-  ((char*)new)[len] = '\0';
-  return (char *) memcpy (new, s, len);
+  ((char*)mem)[len] = '\0';
+  return (char *) memcpy (mem, s, len);
 }
 
 #define strdup(S) debugmalloc_strdup((S), "strdup", #S, __FILE__, __LINE__)
