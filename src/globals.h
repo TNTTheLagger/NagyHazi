@@ -7,6 +7,8 @@
 #define VK_DOWN   0x28
 #define VK_RETURN 0x0D
 
+#include <stdbool.h>
+
 #include "map.h"
 #include "player.h"
 #include "screen.h"
