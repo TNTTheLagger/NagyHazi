@@ -7,5 +7,6 @@
 void free_screen_workers();
 void *calc_column(void *z);
 void render_frame();
+void free_screen();
 
 #endif //INC_3DGAME_RENDER_H

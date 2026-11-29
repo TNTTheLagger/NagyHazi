@@ -81,6 +81,7 @@ int main(void) {
     if (game_map.m) free(game_map.m);
     free_menus();
     free_screen();
+    free_screen_workers();
 
     return 0;
 }

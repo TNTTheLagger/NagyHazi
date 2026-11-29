@@ -23,7 +23,7 @@ char get_shade(double distance_to_wall) {
 }
 
 void *calc_column(void *z) {
-    int x = *(int *)z;
+    int x = (int)(intptr_t)z;
     double ray_angle = (player.a - player.fov / 2.0) + ((double)x / (double)output_screen.width) * player.fov;
     double distance_to_wall = 0;
     double eye_x = sin(ray_angle);
@@ -59,6 +59,7 @@ void *calc_column(void *z) {
             output_screen.display[y][x] = FLOOR_SHADING[index];
         }
     }
+    return NULL;
 }
 
 typedef struct ThArr {
@@ -70,18 +71,19 @@ ThArr ScreenWorkers;
 
 void render_frame() {
     if (output_screen.width != ScreenWorkers.width){
+        ScreenWorkers.width = output_screen.width;
         if(ScreenWorkers.Th == NULL){
-            ScreenWorkers.Th = malloc(sizeof(ScreenWorkers.Th)*ScreenWorkers.width);
+            ScreenWorkers.Th = malloc(sizeof(pthread_t)*ScreenWorkers.width);
+        }else {
+            ScreenWorkers.Th = realloc(ScreenWorkers.Th, sizeof(pthread_t)*ScreenWorkers.width);
         }
-        ScreenWorkers.Th = realloc(ScreenWorkers.Th, sizeof(ScreenWorkers.Th)*ScreenWorkers.width);
         if(ScreenWorkers.Th == NULL){
             printf("Failed to allocate screen worker memory");
-            return;
+        return;
         }
-        ScreenWorkers.width = output_screen.width;
     }
     for (int x = 0; x < ScreenWorkers.width; x++) {
-        pthread_create(&ScreenWorkers.Th[x], NULL, calc_column, &x);
+        pthread_create(&ScreenWorkers.Th[x], NULL, calc_column, (void *)(intptr_t)x);
     }
     for (int x = 0; x < ScreenWorkers.width; x++) {
         pthread_join(ScreenWorkers.Th[x], NULL);
