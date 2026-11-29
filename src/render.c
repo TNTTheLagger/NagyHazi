@@ -35,6 +35,10 @@ typedef struct ThArr {
 
 ThArr ScreenWorkers = {0};
 
+char get_map_char(int x, int y) {
+    return game_map.m[y * game_map.width + x];
+}
+
 static void render_single_column(int x) {
     double ray_angle = (player.a - player.fov / 2.0) + ((double)x / (double)output_screen.width) * player.fov;
     double distance_to_wall = 0;
@@ -49,7 +53,7 @@ static void render_single_column(int x) {
         if (test_x < 0 || test_x >= game_map.width || test_y < 0 || test_y >= game_map.height) {
             hit_wall = true;
             distance_to_wall = player.render_distance;
-        } else if (game_map.m[test_y * game_map.width + test_x] == '#') {
+        } else if (get_map_char(test_x,test_y) == '#') {
             hit_wall = true;
         }
     }
@@ -104,7 +108,7 @@ void *calc_column(void *z) {
 static void init_screen_workers(int width) {
     ScreenWorkers.Th = malloc(sizeof(pthread_t) * width);
     if (!ScreenWorkers.Th) {
-        printf("Failed to allocate screen worker memory\n");
+        perror("Failed to allocate screen worker memory\n");
         return;
     }
 
@@ -161,4 +165,53 @@ void render_frame() {
         pthread_cond_wait(&ScreenWorkers.done_cv, &ScreenWorkers.mtx);
     }
     pthread_mutex_unlock(&ScreenWorkers.mtx);
+}
+
+const int MAX_MAP_VIEW_X = 10;
+const int MAX_MAP_VIEW_Y = 10;
+char *buf = NULL;
+static int buf_capacity = 0;
+
+void render_map() {
+    if (!output_screen.display || output_screen.width <= 0 || output_screen.height <= 0) {
+        return;
+    }
+
+    int needed = (MAX_MAP_VIEW_X * MAX_MAP_VIEW_Y) * sizeof(char);
+    if (buf_capacity < needed) {
+        char *tmp = realloc(buf, needed);
+        if (!tmp) return;
+        buf = tmp;
+        buf_capacity = needed;
+    }
+
+    memset(buf, ' ', needed);
+
+    int start_x = (int)player.x - (MAX_MAP_VIEW_X / 2);
+    int start_y = (int)player.y - (MAX_MAP_VIEW_Y / 2);
+
+    for (int by = 0; by < MAX_MAP_VIEW_Y; by++) {
+        int wy = start_y + by;
+        if (wy < 0 || wy >= game_map.height) continue;
+
+        for (int bx = 0; bx < MAX_MAP_VIEW_X; bx++) {
+            int wx = start_x + bx;
+            if (wx < 0 || wx >= game_map.width) continue;
+            if (get_map_char(wx, wy) == '#') {
+                buf[by * MAX_MAP_VIEW_X + bx] = '#';
+            }
+        }
+    }
+
+    buf[(MAX_MAP_VIEW_Y / 2) * MAX_MAP_VIEW_X + (MAX_MAP_VIEW_X / 2)] = 'P';
+
+    int draw_w = output_screen.width < MAX_MAP_VIEW_X ? output_screen.width : MAX_MAP_VIEW_X;
+    int draw_h = output_screen.height < MAX_MAP_VIEW_Y ? output_screen.height : MAX_MAP_VIEW_Y;
+
+    for (int by = 0; by < draw_h; by++) {
+        memcpy(output_screen.display[by], &buf[by * MAX_MAP_VIEW_X], draw_w);
+    }
+}
+void free_minimap() {
+    free(buf);
 }

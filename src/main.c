@@ -14,6 +14,11 @@
 #include "render.h"
 
 bool running = false;
+bool debug_mode = false;
+bool map_shown = false;
+
+char *debug_buf = NULL;
+size_t debug_buf_cap = 0;
 
 int main(void) {
     get_screen_size();
@@ -54,6 +59,29 @@ int main(void) {
         update_player_movement((double)elapsed_time);
 
         render_frame();
+        if (map_shown) {
+            render_map();
+        }
+        if (debug_mode) {
+            int len = snprintf(NULL, 0, "Framerate: %.4f", (double)elapsed_time);
+            if (len > 0) {
+                size_t needed = (size_t)len + 1;
+                if (debug_buf_cap < needed) {
+                    char *tmp = realloc(debug_buf, needed);
+                    if (tmp) {
+                        debug_buf = tmp;
+                        debug_buf_cap = needed;
+                    }
+                }
+
+                if (debug_buf && debug_buf_cap >= needed) {
+                    snprintf(debug_buf, debug_buf_cap, "Framerate: %.4f", (double)elapsed_time);
+
+                    int copy_len = len < output_screen.width ? len : output_screen.width;
+                    memcpy(output_screen.display[0], debug_buf, (size_t)copy_len);
+                }
+            }
+        }
         render_screen();
 
         for (int y = 0; y < output_screen.height; y++)
@@ -82,6 +110,7 @@ int main(void) {
     free_menus();
     free_screen();
     free_screen_workers();
-
+    free_minimap();
+    free(debug_buf);
     return 0;
 }

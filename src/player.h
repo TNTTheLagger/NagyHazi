@@ -13,6 +13,8 @@ typedef struct player_model {
 } player_model;
 
 extern player_model player;
+extern bool debug_mode;
+extern bool map_shown;
 
 void setup_player_global();
 void update_player_movement(double elapsed_ms);

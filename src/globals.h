@@ -15,5 +15,7 @@ extern bool running;
 extern map game_map;
 extern player_model player;
 extern screen output_screen;
+extern bool debug_mode;
+extern bool map_shown;
 
 #endif //INC_3DGAME_GLOBALS_H

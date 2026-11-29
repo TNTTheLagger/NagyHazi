@@ -15,7 +15,7 @@ void setup_player_global() {
     player.a = 0;
     player.speed = 0.005;
     player.turn_speed = 0.001;
-    player.render_distance = 30;
+    player.render_distance = 15;
 }
 
 void update_player_movement(double elapsed_ms) {
@@ -42,5 +42,19 @@ void update_player_movement(double elapsed_ms) {
     }
     if (platform_get_key_state('D') & 0x8000) {
         player.a += player.turn_speed * elapsed_ms;
+    }
+
+    if (platform_get_key_state('Q') & 0x8000) {
+        running = false;
+    }
+
+    if (platform_get_key_state('M') & 0x8000) {
+        map_shown = !map_shown;
+        sleep_ms(200);
+    }
+
+    if (platform_get_key_state('N') & 0x8000) {
+        debug_mode = !debug_mode;
+        sleep_ms(200);
     }
 }
