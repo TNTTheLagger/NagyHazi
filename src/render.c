@@ -22,13 +22,26 @@ char get_shade(double distance_to_wall) {
     return SHADING[index];
 }
 
-void *calc_column(void *z) {
-    int x = (int)(intptr_t)z;
+typedef struct ThArr {
+    pthread_t *Th;
+    int width;
+    pthread_mutex_t mtx;
+    pthread_cond_t start_cv;
+    pthread_cond_t done_cv;
+    int frame_id;
+    int remaining;
+    bool running;
+} ThArr;
+
+ThArr ScreenWorkers = {0};
+
+static void render_single_column(int x) {
     double ray_angle = (player.a - player.fov / 2.0) + ((double)x / (double)output_screen.width) * player.fov;
     double distance_to_wall = 0;
     double eye_x = sin(ray_angle);
     double eye_y = cos(ray_angle);
     bool hit_wall = false;
+
     while (!hit_wall && distance_to_wall < player.render_distance) {
         distance_to_wall += 0.1;
         int test_x = (int)floor(player.x + eye_x * distance_to_wall);
@@ -41,14 +54,14 @@ void *calc_column(void *z) {
         }
     }
 
-    int ceiling = (double)(output_screen.height / 2.0) - output_screen.height / distance_to_wall;
-    int floor = output_screen.height - ceiling;
+    int ceiling = (int)((output_screen.height / 2.0) - output_screen.height / distance_to_wall);
+    int floor_y = output_screen.height - ceiling;
 
     char shade = get_shade(distance_to_wall);
     for (int y = 0; y < output_screen.height; y++) {
         if (y < ceiling) {
             output_screen.display[y][x] = ' ';
-        } else if (y > ceiling && y <= floor) {
+        } else if (y >= ceiling && y <= floor_y) {
             output_screen.display[y][x] = shade;
         } else {
             double b = 1.0 - (y - output_screen.height / 2.0) / (output_screen.height / 2.0);
@@ -59,37 +72,93 @@ void *calc_column(void *z) {
             output_screen.display[y][x] = FLOOR_SHADING[index];
         }
     }
-    return NULL;
 }
 
-typedef struct ThArr {
-    pthread_t *Th;
-    int width;
-} ThArr;
+void *calc_column(void *z) {
+    int x = (int)(intptr_t)z;
+    int local_frame = 0;
 
-ThArr ScreenWorkers;
+    while (1) {
+        pthread_mutex_lock(&ScreenWorkers.mtx);
+        while (ScreenWorkers.running && ScreenWorkers.frame_id == local_frame) {
+            pthread_cond_wait(&ScreenWorkers.start_cv, &ScreenWorkers.mtx);
+        }
+        if (!ScreenWorkers.running) {
+            pthread_mutex_unlock(&ScreenWorkers.mtx);
+            return NULL;
+        }
+        local_frame = ScreenWorkers.frame_id;
+        pthread_mutex_unlock(&ScreenWorkers.mtx);
 
-void render_frame() {
-    if (output_screen.width != ScreenWorkers.width){
-        ScreenWorkers.width = output_screen.width;
-        if(ScreenWorkers.Th == NULL){
-            ScreenWorkers.Th = malloc(sizeof(pthread_t)*ScreenWorkers.width);
-        }else {
-            ScreenWorkers.Th = realloc(ScreenWorkers.Th, sizeof(pthread_t)*ScreenWorkers.width);
+        render_single_column(x);
+
+        pthread_mutex_lock(&ScreenWorkers.mtx);
+        ScreenWorkers.remaining--;
+        if (ScreenWorkers.remaining == 0) {
+            pthread_cond_signal(&ScreenWorkers.done_cv);
         }
-        if(ScreenWorkers.Th == NULL){
-            printf("Failed to allocate screen worker memory");
-        return;
-        }
+        pthread_mutex_unlock(&ScreenWorkers.mtx);
     }
-    for (int x = 0; x < ScreenWorkers.width; x++) {
+}
+
+static void init_screen_workers(int width) {
+    ScreenWorkers.Th = malloc(sizeof(pthread_t) * width);
+    if (!ScreenWorkers.Th) {
+        printf("Failed to allocate screen worker memory\n");
+        return;
+    }
+
+    pthread_mutex_init(&ScreenWorkers.mtx, NULL);
+    pthread_cond_init(&ScreenWorkers.start_cv, NULL);
+    pthread_cond_init(&ScreenWorkers.done_cv, NULL);
+
+    ScreenWorkers.width = width;
+    ScreenWorkers.frame_id = 0;
+    ScreenWorkers.remaining = 0;
+    ScreenWorkers.running = true;
+
+    for (int x = 0; x < width; x++) {
         pthread_create(&ScreenWorkers.Th[x], NULL, calc_column, (void *)(intptr_t)x);
     }
+}
+
+void free_screen_workers() {
+    if (!ScreenWorkers.Th) return;
+
+    pthread_mutex_lock(&ScreenWorkers.mtx);
+    ScreenWorkers.running = false;
+    pthread_cond_broadcast(&ScreenWorkers.start_cv);
+    pthread_mutex_unlock(&ScreenWorkers.mtx);
+
     for (int x = 0; x < ScreenWorkers.width; x++) {
         pthread_join(ScreenWorkers.Th[x], NULL);
     }
+
+    free(ScreenWorkers.Th);
+    ScreenWorkers.Th = NULL;
+    ScreenWorkers.width = 0;
+
+    pthread_mutex_destroy(&ScreenWorkers.mtx);
+    pthread_cond_destroy(&ScreenWorkers.start_cv);
+    pthread_cond_destroy(&ScreenWorkers.done_cv);
 }
 
-void free_screen_workers(){
-    free(ScreenWorkers.Th);
-};
+void render_frame() {
+    if (!output_screen.display || output_screen.width <= 0 || output_screen.height <= 0)
+        return;
+
+    if (output_screen.width != ScreenWorkers.width) {
+        free_screen_workers();
+        init_screen_workers(output_screen.width);
+        if (!ScreenWorkers.Th) return;
+    }
+
+    pthread_mutex_lock(&ScreenWorkers.mtx);
+    ScreenWorkers.remaining = ScreenWorkers.width;
+    ScreenWorkers.frame_id++;
+    pthread_cond_broadcast(&ScreenWorkers.start_cv);
+    while (ScreenWorkers.remaining > 0) {
+        pthread_cond_wait(&ScreenWorkers.done_cv, &ScreenWorkers.mtx);
+    }
+    pthread_mutex_unlock(&ScreenWorkers.mtx);
+}

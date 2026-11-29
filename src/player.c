@@ -15,7 +15,7 @@ void setup_player_global() {
     player.a = 0;
     player.speed = 0.005;
     player.turn_speed = 0.001;
-    player.render_distance = 10;
+    player.render_distance = 30;
 }
 
 void update_player_movement(double elapsed_ms) {
